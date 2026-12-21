@@ -1,0 +1,1 @@
+The garden is a pure function of (birth date, seeds, clock). `src/engine.js` holds the birth date and seeds as constants. Never change `GARDEN.born`, `GARDEN.seed`, the order of `KOI` or a koi's seed: a new version of the widget then shows the same garden, at the same age.

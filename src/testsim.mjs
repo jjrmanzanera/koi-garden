@@ -1,0 +1,14 @@
+import fs from 'fs'; const E=new Function(fs.readFileSync('/home/claude/build/engine.js','utf8')+';return {GARDEN,KOI,DAY,HOUR,gardenAt,swim,lengthPt,lengthCm,owned,onStage,shore,seasonAt,skyAt,lightAt,sunTimes,local,gather,trust}')();
+const Z='Europe/Madrid',B=E.GARDEN.born; console.log(new Date(B).toISOString());
+for(const d of[0,7,14,30,60,90,180,365,730,1460]){const t=B+d*E.DAY+1,g=E.gardenAt(t,Z);console.log(d,'koi',E.owned(t).length,'stage',g.stage,g.season.key,g.light,g.sky.kind,'k01',E.lengthPt(E.KOI[0],t).toFixed(1),'pt',E.lengthCm(E.KOI[0],t).toFixed(1)+'cm','shown',E.swim(t,6).map(f=>f.k.id).join())}
+// climate over 3 years
+const cnt={},mon=Array.from({length:12},()=>({}));let prev,ch=0,n=0,flip=0;for(let t=B;t<B+3*365*E.DAY;t+=E.HOUR){const s=E.skyAt(t,Z).kind,m=new Date(t).getUTCMonth();cnt[s]=(cnt[s]||0)+1;mon[m][s]=(mon[m][s]||0)+1;if(prev&&prev!==s){ch++;if((prev==='rain'&&s==='clear')||(s==='rain'&&prev==='clear'))flip++}prev=s;n++}
+console.log('weather %',Object.fromEntries(Object.entries(cnt).map(([k,v])=>[k,(v/n*100).toFixed(1)])),'mean spell h',(n/ch).toFixed(1),'direct rain<->clear',flip);console.log('rain% by month',mon.map(m=>{const s=Object.values(m).reduce((a,b)=>a+b);return Math.round(((m.rain||0)+(m.drizzle||0)+(m.storm||0)+(m.snow||0))/s*100)}).join(' '));
+let w=0,q=0,mw=0;for(let t=B;t<B+365*E.DAY;t+=3*E.HOUR){const g=E.gardenAt(t,Z);q++;if(g.white)w++;if(g.sky.mist)mw++}console.log('snow-covered days/yr',(w/8).toFixed(1),'mist samples',mw);
+// swimming: in the water, continuous, apart
+let out=0,jump=0,tot=0,close=0,maxv=0,sp=[];for(const d of[1,100,400,900]){let last;for(let s=0;s<3600;s+=1){const t=B+d*E.DAY+s*1000,F=E.swim(t,6);for(const f of F){tot++;const hx=f.x+Math.cos(f.ang)*.30*f.L,hy=f.y+Math.sin(f.ang)*.30*f.L,tx=f.x-Math.cos(f.ang)*.5*f.L,ty=f.y-Math.sin(f.ang)*.5*f.L;if(E.shore(hx,hy)<2||E.shore(tx,ty)<-6)out++;const p=last&&last.find(o=>o.k.id===f.k.id);if(p){const v=Math.hypot(p.x-f.x,p.y-f.y);sp.push(v);maxv=Math.max(maxv,v);if(v>45)jump++}}for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++)if(Math.hypot(F[i].x-F[j].x,F[i].y-F[j].y)<14)close++;last=F}}
+sp.sort((a,b)=>a-b);console.log('samples',tot,'touching land',(out/tot*100).toFixed(2)+'%','jumps',jump,'overlaps',close,'speed median',sp[sp.length>>1].toFixed(1),'p99',sp[Math.floor(sp.length*.99)].toFixed(1),'max',maxv.toFixed(1));
+const t1=performance.now();E.gardenAt(B+5000*E.DAY,Z);E.swim(B+5000*E.DAY,6);console.log('13.7 years ahead computed in',(performance.now()-t1).toFixed(1),'ms');
+for(const d of[0,90,182,272]){const c=E.local(B+d*E.DAY,Z),s=E.sunTimes(c.doy,c.off);console.log('sun',d,s.rise.toFixed(2),s.set.toFixed(2))}
+console.log(JSON.stringify(E.swim(B+3*E.DAY,6))===JSON.stringify(E.swim(B+3*E.DAY,6))?'deterministic':'NOT')
+for(let h=0;h<24;h+=3)process.stdout.write(h+':'+E.skyAt(B+h*E.HOUR,Z).kind+' ');console.log()
